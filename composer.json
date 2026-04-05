@@ -1,0 +1,23 @@
+{
+    "name": "monty-nik/demo-oop",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "monty-nik",
+            "email": "n.nikitkina188@gmail.com"
+        }
+    ],
+    "minimum-stability": "dev",
+    "require": {
+        "php": "^7.4 | ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Src\\": "core/Src/",
+            "": "app/"
+        }
+    }
+
+
+}
