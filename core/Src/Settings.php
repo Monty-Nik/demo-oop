@@ -23,11 +23,46 @@ class Settings
 
     public function getRootPath(): string
     {
-        return $this->path['root'] ? '/' . $this->path['root'] : '';
+        return $this->path['root'] ?? '';
+    }
+
+    /**
+     * Получение настроек подключения к базе данных
+     *
+     * @return array
+     */
+    public function getDbSetting(): array
+    {
+        // Проверяем, есть ли настройки БД в переданном массиве
+        if (isset($this->_settings['db']) && is_array($this->_settings['db'])) {
+            return $this->_settings['db'];
+        }
+
+        // Если нет — загружаем из файла config/db.php
+        $dbConfigPath = __DIR__ . '/../../config/db.php';
+        if (file_exists($dbConfigPath)) {
+            $dbConfig = require $dbConfigPath;
+            if (is_array($dbConfig)) {
+                return $dbConfig;
+            }
+        }
+
+        // Настройки по умолчанию (если файл не найден)
+        return [
+            'driver' => 'mysql',
+            'host' => 'localhost',
+            'port' => 3307,
+            'database' => 'mvc',
+            'username' => 'root',
+            'password' => '',
+            'charset' => 'utf8',
+            'collation' => 'utf8_unicode_ci',
+            'prefix' => '',
+        ];
     }
 
     public function getViewsPath(): string
     {
-        return '/' . $this->path['views'] ?? '';
+        return '/' . ($this->path['views'] ?? '');
     }
 }
