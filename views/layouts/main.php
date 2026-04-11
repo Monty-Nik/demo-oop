@@ -22,6 +22,8 @@
 <header>
     <nav>
         <a href="<?= app()->route->getUrl('/') ?>">Главная</a>
+        <a href="<?= app()->route->getUrl('/search/buildings') ?>">Поиск зданий</a>
+        <a href="<?= app()->route->getUrl('/search/premises') ?>">Поиск помещений</a>
         <a href="<?= app()->route->getUrl('/buildings') ?>">Здания</a>
         <a href="<?= app()->route->getUrl('/statistics') ?>">Статистика</a>
         <?php if (app()->auth::check() && app()->auth::user()->isAdmin()): ?>

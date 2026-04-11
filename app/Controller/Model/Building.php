@@ -8,7 +8,21 @@ class Building extends Model
 {
     use HasFactory;
     public $timestamps = false;
-    protected $fillable = ['name', 'address'];
+    protected $fillable = ['building_id', 'image_path', 'is_main'];
+
+    public function building()
+    {
+        return $this->belongsTo(Building::class);
+    }
+    public function images()
+    {
+        return $this->hasMany(BuildingImage::class);
+    }
+
+    public function mainImage()
+    {
+        return $this->hasOne(BuildingImage::class)->where('is_main', 1);
+    }
 
     public function premises()
     {
