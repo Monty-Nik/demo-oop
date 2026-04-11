@@ -6,6 +6,7 @@ use Src\Auth\Auth;
 use Model\Post;
 use Src\View;
 use Src\Request;
+use Src\Validator\Validator;
 class Site
 
 {
@@ -13,6 +14,30 @@ class Site
     {
         $posts = Post::all();
         return (new View())->render('site.post', ['posts' => $posts]);
+    }
+    public function signup(Request $request): string
+    {
+        if ($request->method === 'POST') {
+
+            $validator = new Validator($request->all(), [
+                'name' => ['required'],
+                'login' => ['required', 'unique:users,login'],
+                'password' => ['required']
+            ], [
+                'required' => 'Поле :field пусто',
+                'unique' => 'Поле :field должно быть уникально'
+            ]);
+
+            if($validator->fails()){
+                return new View('site.signup',
+                    ['message' => json_encode($validator->errors(), JSON_UNESCAPED_UNICODE)]);
+            }
+
+            if (User::create($request->all())) {
+                app()->route->redirect('/login');
+            }
+        }
+        return new View('site.signup');
     }
 
 

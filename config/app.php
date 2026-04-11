@@ -4,6 +4,7 @@ return [
     'auth' => \Src\Auth\Auth::class,
     //Клас пользователя
     'identity' => \Model\User::class,
+
     //Классы для middleware
     'routeMiddleware' => [
         'auth' => \Middlewares\AuthMiddleware::class,
@@ -20,10 +21,10 @@ return [
     'validators' => [
         'required' => \Validators\RequireValidator::class,
         'unique' => \Validators\UniqueValidator::class,
-        'number' => \Validators\NumberValidator::class,
-        'positive' => \Validators\PositiveValidator::class,
-        'maxLength' => \Validators\MaxLengthValidator::class,
-        'file' => \Validators\FileValidator::class,
-        'image' => \Validators\ImageValidator::class,
-    ]
+        'number' => \Src\Validators\NumberValidator::class,
+        'positive' => \Src\Validators\PositiveValidator::class,
+        'maxLength' => \Src\Validators\MaxLengthValidator::class,
+        'file' => \Src\Validators\FileValidator::class,
+        'image' => \Src\Validators\ImageValidator::class,
+    ],
 ];

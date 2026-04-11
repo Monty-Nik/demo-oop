@@ -1,5 +1,5 @@
 <?php
-namespace Validators;
+namespace Src\Validators;
 
 use Src\Validator\AbstractValidator;
 
