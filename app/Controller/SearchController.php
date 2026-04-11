@@ -5,76 +5,75 @@ use Model\Building;
 use Model\Premise;
 use Src\Request;
 use Src\View;
+use function Collect\collection;
 
 class SearchController
 {
-    // Поиск зданий
     public function search(Request $request): string
     {
-        $query = Building::query();
+        $buildings = collection(Building::with('premises')->get()->toArray());
 
-        // Поиск по названию
+        // Фильтрация с помощью коллекции
         if ($request->get('name')) {
-            $query->where('name', 'like', '%' . $request->get('name') . '%');
+            $buildings = $buildings->filter(function($building) use ($request) {
+                return stripos($building['name'], $request->get('name')) !== false;
+            });
         }
 
-        // Поиск по адресу
         if ($request->get('address')) {
-            $query->where('address', 'like', '%' . $request->get('address') . '%');
-        }
-
-        // Поиск по минимальной площади
-        if ($request->get('min_area')) {
-            $query->whereHas('premises', function($q) use ($request) {
-                $q->havingRaw('SUM(area) >= ?', [$request->get('min_area')]);
+            $buildings = $buildings->filter(function($building) use ($request) {
+                return stripos($building['address'], $request->get('address')) !== false;
             });
         }
 
-        // Поиск по минимальному количеству мест
-        if ($request->get('min_seats')) {
-            $query->whereHas('premises', function($q) use ($request) {
-                $q->havingRaw('SUM(seats) >= ?', [$request->get('min_seats')]);
-            });
-        }
-
-        $buildings = $query->with('premises')->get();
+        // Добавляем вычисляемые поля
+        $buildings = $buildings->map(function($building) {
+            $premises = collection($building['premises']);
+            $building['total_area'] = $premises->sum('area');
+            $building['total_seats'] = $premises->sum('seats');
+            return $building;
+        });
 
         return (new View())->render('search.results', [
-            'buildings' => $buildings,
+            'buildings' => $buildings->toArray(),
             'query' => $request->all()
         ]);
     }
 
-    // Поиск помещений
     public function searchPremises(Request $request): string
     {
-        // Всегда передаем списки для фильтров, даже до поиска
-        $buildings = Building::all();  // ← ВСЕГДА загружаем здания
-        $types = Premise::getTypes();  // ← ВСЕГДА загружаем типы
+        $buildings = Building::all();
+        $types = Premise::getTypes();
 
-        $query = Premise::query()->with('building');
+        $premises = collection(Premise::with('building')->get()->toArray());
 
-        // Применяем фильтры только если есть параметры поиска
+        // Фильтрация с помощью коллекции
         if ($request->get('name')) {
-            $query->where('name', 'like', '%' . $request->get('name') . '%');
+            $premises = $premises->filter(function($premise) use ($request) {
+                return stripos($premise['name'], $request->get('name')) !== false;
+            });
         }
 
         if ($request->get('type')) {
-            $query->where('type', $request->get('type'));
+            $premises = $premises->filter(function($premise) use ($request) {
+                return $premise['type'] === $request->get('type');
+            });
         }
 
         if ($request->get('building_id')) {
-            $query->where('building_id', $request->get('building_id'));
+            $premises = $premises->filter(function($premise) use ($request) {
+                return $premise['building_id'] == $request->get('building_id');
+            });
         }
 
         if ($request->get('min_area')) {
-            $query->where('area', '>=', $request->get('min_area'));
+            $premises = $premises->filter(function($premise) use ($request) {
+                return $premise['area'] >= $request->get('min_area');
+            });
         }
 
-        $premises = $query->get();
-
         return (new View())->render('search.premises', [
-            'premises' => $premises,
+            'premises' => $premises->toArray(),
             'buildings' => $buildings,
             'types' => $types,
             'query' => $request->all()

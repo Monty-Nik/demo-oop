@@ -11,8 +11,16 @@ class UserController
     // Список сотрудников деканата
     public function index(): string
     {
-        $users = User::all();
-        return (new View())->render('user.index', ['users' => $users]);
+        $users = collection(User::all()->toArray());
+
+        // Группировка пользователей по ролям
+        $grouped = $users->groupBy('role');
+
+        return (new View())->render('user.index', [
+            'users' => $users->toArray(),
+            'grouped' => $grouped->toArray()
+        ]);
+
     }
 
     // Форма добавления сотрудника деканата (только админ)
