@@ -4,6 +4,16 @@ const DIR_CONFIG = '/../config';
 
 //Подключение автозагрузчика composer
 require_once __DIR__ . '/../vendor/autoload.php';
+//Подключение автозагрузчика composer
+require_once __DIR__ . '/../vendor/autoload.php';
+
+//Создание экземпляра приложения
+$app = new Src\Application(require __DIR__ . '/../config/app.php');
+
+//Подключение хелперов
+require_once __DIR__ .  '/../core/helpers.php';
+
+return $app;
 
 //Функция, возвращающая массив всех настроек приложения
 function getConfigs(string $path = DIR_CONFIG): array

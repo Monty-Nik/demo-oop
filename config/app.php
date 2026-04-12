@@ -5,6 +5,15 @@ return [
     //Клас пользователя
     'identity' => \Model\User::class,
 
+    //Классы провайдеров
+    'providers' => [
+        'kernel' => \Providers\KernelProvider::class,
+        'route' => \Providers\RouteProvider::class,
+        'db' => \Providers\DBProvider::class,
+        'auth' => \Providers\AuthProvider::class,
+    ],
+
+
     //Классы для middleware
     'routeMiddleware' => [
         'auth' => \Middlewares\AuthMiddleware::class,
@@ -14,8 +23,9 @@ return [
     //Глобальные middleware
     'routeAppMiddleware' => [
         'csrf' => \Middlewares\CSRFMiddleware::class,
-        'trim' => \Middlewares\TrimMiddleware::class,
         'specialChars' => \Middlewares\SpecialCharsMiddleware::class,
+        'trim' => \Middlewares\TrimMiddleware::class,
+        'json' => \Middlewares\JSONMiddleware::class,
     ],
     //Валидаторы
     'validators' => [
