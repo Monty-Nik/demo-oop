@@ -9,6 +9,7 @@ use Src\Request;
 use Src\Validator\Validator;
 class Site
 
+
 {
     public function index(): string
     {
@@ -65,6 +66,4 @@ class Site
         Auth::logout();
         app()->route->redirect('/hello');
     }
-
-
 }
